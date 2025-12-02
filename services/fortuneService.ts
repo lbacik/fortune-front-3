@@ -78,5 +78,27 @@ export const fortuneService = {
     
     const data = await response.json();
     return Array.isArray(data) ? data : [];
+  },
+
+  /**
+   * Fetches a specific fortune by its file path and index.
+   */
+  async getFortuneByIndex(path: string, index: number): Promise<string> {
+    const cleanPath = path.startsWith('/') ? path.slice(1) : path;
+    const url = `${BASE_URL}/${cleanPath}/${index}?explore=true`;
+
+    const response = await fetch(url);
+    if (!response.ok) throw new Error('Failed to fetch specific fortune');
+
+    // The endpoint returns a JSON array with one element for a specific index, or just the text
+    const data = await response.json();
+    
+    if (Array.isArray(data) && data.length > 0) {
+      return data[0];
+    } else if (typeof data === 'object' && data.fortune) {
+      return data.fortune;
+    }
+    
+    return String(data);
   }
 };
