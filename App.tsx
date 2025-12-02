@@ -1,15 +1,18 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { WaveBackground } from './components/WaveBackground';
+import { MountainBackground } from './components/MountainBackground';
 import { FortuneCard } from './components/FortuneCard';
 import { Navigation } from './components/Navigation';
 import { FileBrowser } from './components/FileBrowser';
 import { AppView, Fortune } from './types';
 import { fortuneService } from './services/fortuneService';
 import { RefreshCw } from 'lucide-react';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 
-const App: React.FC = () => {
+const AppContent: React.FC = () => {
   const [view, setView] = useState<AppView>(AppView.HOME);
   const [jumpLocation, setJumpLocation] = useState<{path: string, index: number} | null>(null);
+  const { theme } = useTheme();
   
   // Home View State
   const [currentFortune, setCurrentFortune] = useState<Fortune | null>(null);
@@ -41,10 +44,26 @@ const App: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleIndexChange = async (newIndex: number) => {
+    if (!currentFortune?.file || newIndex < 1) return; 
+    
+    setIsLoading(true);
+    try {
+      // Use the structured fetch which expects JSON response { fortune, file, index }
+      const fortune = await fortuneService.getFortuneByIndex(currentFortune.file, newIndex);
+      setCurrentFortune(fortune);
+    } catch (error) {
+      console.error("Failed to fetch next/prev fortune", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen relative bg-gradient-to-b from-slate-900 via-slate-900 to-slate-800 text-slate-100 overflow-hidden flex flex-col font-sans">
+    <div className="min-h-screen relative text-slate-100 overflow-hidden flex flex-col font-sans transition-colors duration-500">
       
-      <WaveBackground />
+      {theme === 'dark' ? <WaveBackground /> : <MountainBackground />}
+      
       <Navigation currentView={view} onChangeView={setView} />
 
       <main className="flex-grow relative z-10 flex flex-col w-full max-w-7xl mx-auto px-4 md:px-6 pb-32">
@@ -59,6 +78,7 @@ const App: React.FC = () => {
                   isLoading={isLoading} 
                   onRefresh={fetchRandomFortune} 
                   onNavigateToFile={handleNavigateToFile}
+                  onIndexChange={handleIndexChange}
                 />
               )}
             </div>
@@ -85,10 +105,18 @@ const App: React.FC = () => {
 
       </main>
 
-      <footer className="relative z-10 w-full text-center py-6 text-slate-600 text-[10px] tracking-widest uppercase">
-        <p>Fortune Waves • <a href="https://fortune.luka.sh" className="hover:text-cyan-400 transition-colors">Luka.sh</a> • Unix Wisdom</p>
+      <footer className="relative z-10 w-full text-center py-6 text-slate-400 dark:text-slate-600 text-[10px] tracking-widest uppercase transition-colors duration-500">
+        <p>Fortune Waves • <a href="https://fortune.luka.sh" className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors">Luka.sh</a> • Unix Wisdom</p>
       </footer>
     </div>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 };
 

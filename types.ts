@@ -12,6 +12,8 @@ export enum AppView {
   EXPLORE = 'EXPLORE'
 }
 
+export type Theme = 'dark' | 'light';
+
 export interface ExploreItem {
   name: string;
   type: 'directory' | 'file';

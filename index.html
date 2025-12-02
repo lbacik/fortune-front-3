@@ -5,21 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fortune Waves</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['Crimson Pro', 'serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+              sans: ['Inter', 'sans-serif'],
+              typewriter: ['Courier Prime', 'monospace'],
+            }
+          }
+        }
+      }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
     <style>
       body {
         font-family: 'Inter', sans-serif;
-        background-color: #0f172a; /* Slate 900 */
-        color: #f8fafc; /* Slate 50 */
         overflow-x: hidden;
       }
-      .font-serif {
-        font-family: 'Crimson Pro', serif;
-      }
-      .font-mono {
-        font-family: 'JetBrains Mono', monospace;
-      }
-      /* Custom wave animation classes */
+      /* Custom animations */
       .wave-anim {
         animation: move-wave 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
       }
@@ -33,6 +40,18 @@
         0% { transform: translate3d(-90px, 0, 0); }
         100% { transform: translate3d(85px, 0, 0); }
       }
+
+      .cloud-anim {
+        animation: move-cloud 60s linear infinite;
+      }
+      .cloud-anim-slow {
+        animation: move-cloud 90s linear infinite;
+      }
+      @keyframes move-cloud {
+        0% { transform: translateX(-100%); }
+        100% { transform: translateX(100vw); }
+      }
+
       .fade-in {
         animation: fadeIn 0.5s ease-out forwards;
       }
